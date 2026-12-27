@@ -1,0 +1,126 @@
+{
+  "scope": "workshop",
+  "goals": ["grade_result"],
+  "resources": [
+    {
+      "artifact": ["course_configuration", "workshop", "v1"],
+      "state": "available"
+    },
+    {
+      "artifact": ["rubric", "workshop", "v1"],
+      "state": "available",
+      "count": 2
+    },
+    {
+      "artifact": ["student_submission", "workshop", "v1"],
+      "state": "available"
+    },
+    {
+      "artifact": ["user_preference", "workshop", "v1"],
+      "state": "available"
+    },
+    {
+      "artifact": ["scoring_exemplar", "workshop", "v1"],
+      "state": "available"
+    }
+  ],
+  "limits": {
+    "max_logical_calls": 28,
+    "max_physical_attempts": 56,
+    "max_tokens": 229376
+  },
+  "candidates": [
+    {
+      "nodes": [
+        {
+          "id": "quiz-1",
+          "task": "generate_diagnostic_quiz",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"],
+            ["user_preference", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_item", "workshop", "v1"]
+        },
+        {
+          "id": "grade-1",
+          "task": "grade_submission",
+          "inputs": [
+            ["diagnostic_item", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["rubric", "workshop", "v1"],
+            ["scoring_exemplar", "workshop", "v1"]
+          ],
+          "output": ["grade_result", "workshop", "v1"]
+        }
+      ],
+      "edges": [
+        ["quiz-1", "grade-1"]
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "quiz-2",
+          "task": "generate_diagnostic_quiz",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_item", "workshop", "v1"]
+        },
+        {
+          "id": "grade-2",
+          "task": "grade_submission",
+          "inputs": [
+            ["diagnostic_item", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["rubric", "workshop", "v1"],
+            ["scoring_exemplar", "workshop", "v1"]
+          ],
+          "output": ["grade_result", "workshop", "v1"]
+        }
+      ],
+      "edges": [
+        ["quiz-2", "grade-2"]
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "quiz-3",
+          "task": "generate_diagnostic_quiz",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_item", "workshop", "v1"]
+        },
+        {
+          "id": "grade-3",
+          "task": "grade_submission",
+          "inputs": [
+            ["diagnostic_item", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["rubric", "workshop", "v1"]
+          ],
+          "output": ["grade_result", "workshop", "v1"]
+        }
+      ],
+      "edges": [
+        ["quiz-3", "grade-3"]
+      ]
+    }
+  ],
+  "risk": {
+    "propagation": 0.72,
+    "hold_penalty": 0.5,
+    "nodes": {
+      "diagnostic_item": {
+        "error": 0.08,
+        "weight": 0
+      },
+      "grade_result": {
+        "error": 0.18,
+        "weight": 1
+      }
+    }
+  }
+}

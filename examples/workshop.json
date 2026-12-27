@@ -1,0 +1,193 @@
+{
+  "scope": "workshop",
+  "goals": ["feedback_report", "diagnostic_result", "teacher_report"],
+  "resources": [
+    {
+      "artifact": ["course_configuration", "workshop", "v1"],
+      "state": "available"
+    },
+    {
+      "artifact": ["rubric", "workshop", "v1"],
+      "state": "available",
+      "count": 2
+    },
+    {
+      "artifact": ["student_submission", "workshop", "v1"],
+      "state": "waiting"
+    }
+  ],
+  "limits": {
+    "max_logical_calls": 28,
+    "max_physical_attempts": 56,
+    "max_tokens": 229376
+  },
+  "candidates": [
+    {
+      "nodes": [
+        {
+          "id": "quiz",
+          "task": "generate_diagnostic_quiz",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_item", "workshop", "v1"]
+        },
+        {
+          "id": "grade",
+          "task": "grade_submission",
+          "inputs": [
+            ["diagnostic_item", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["rubric", "workshop", "v1"]
+          ],
+          "output": ["grade_result", "workshop", "v1"]
+        },
+        {
+          "id": "feedback",
+          "task": "compose_feedback",
+          "inputs": [
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["feedback_report", "workshop", "v1"]
+        },
+        {
+          "id": "diagnosis",
+          "task": "diagnose_learning_state",
+          "inputs": [
+            ["grade_result", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["diagnostic_item", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_result", "workshop", "v1"]
+        },
+        {
+          "id": "summary",
+          "task": "analyze_attainment",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"],
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["attainment_conclusion", "workshop", "v1"]
+        },
+        {
+          "id": "report",
+          "task": "compose_teacher_report",
+          "inputs": [
+            ["attainment_conclusion", "workshop", "v1"],
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["teacher_report", "workshop", "v1"]
+        }
+      ],
+      "edges": [
+        ["quiz", "grade"],
+        ["quiz", "feedback"],
+        ["summary", "report"],
+        ["summary", "report"]
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "quiz",
+          "task": "generate_diagnostic_quiz",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_item", "workshop", "v1"]
+        },
+        {
+          "id": "grade",
+          "task": "grade_submission",
+          "inputs": [
+            ["diagnostic_item", "workshop", "v2"],
+            ["student_submission", "workshop", "v1"],
+            ["rubric", "workshop", "v1"]
+          ],
+          "output": ["grade_result", "workshop", "v1"]
+        },
+        {
+          "id": "feedback",
+          "task": "compose_feedback",
+          "inputs": [
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["feedback_report", "workshop", "v1"]
+        },
+        {
+          "id": "diagnosis",
+          "task": "diagnose_learning_state",
+          "inputs": [
+            ["grade_result", "workshop", "v1"],
+            ["student_submission", "workshop", "v1"],
+            ["diagnostic_item", "workshop", "v1"]
+          ],
+          "output": ["diagnostic_result", "workshop", "v1"]
+        },
+        {
+          "id": "summary",
+          "task": "analyze_attainment",
+          "inputs": [
+            ["course_configuration", "workshop", "v1"],
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["attainment_conclusion", "workshop", "v1"]
+        },
+        {
+          "id": "report",
+          "task": "compose_teacher_report",
+          "inputs": [
+            ["attainment_conclusion", "workshop", "v1"],
+            ["grade_result", "workshop", "v1"]
+          ],
+          "output": ["teacher_report", "workshop", "v1"]
+        }
+      ],
+      "edges": [
+        ["quiz", "grade"],
+        ["grade", "feedback"],
+        ["grade", "diagnosis"],
+        ["quiz", "diagnosis"],
+        ["grade", "summary"],
+        ["summary", "report"],
+        ["grade", "report"]
+      ]
+    }
+  ],
+  "risk": {
+    "propagation": 0.72,
+    "hold_penalty": 0.5,
+    "nodes": {
+      "diagnostic_item": {
+        "error": 0.08,
+        "weight": 0,
+        "retry_cost": 1
+      },
+      "grade_result": {
+        "error": 0.18,
+        "weight": 0,
+        "retry_cost": 2
+      },
+      "feedback_report": {
+        "error": 0.11,
+        "weight": 2,
+        "retry_cost": 1
+      },
+      "diagnostic_result": {
+        "error": 0.14,
+        "weight": 2,
+        "retry_cost": 1
+      },
+      "attainment_conclusion": {
+        "error": 0.09,
+        "weight": 0,
+        "retry_cost": 2
+      },
+      "teacher_report": {
+        "error": 0.07,
+        "weight": 3,
+        "retry_cost": 1
+      }
+    }
+  }
+}
